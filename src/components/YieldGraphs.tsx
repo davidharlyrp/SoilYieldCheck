@@ -22,7 +22,8 @@ interface YieldGraphsProps {
   p_p: number
   E_p: number
   stiffness: number // E for MC, E50 for HS
-  E_ur: number // Unloading-reloading for HS surfaces
+  E_ur_ref: number // Unloading-reloading for HS surfaces
+  m?: number // Hardening Soil
   lambda?: number // Soft Soil
 }
 
@@ -36,8 +37,9 @@ export function YieldGraphs({
   p_p,
   E_p,
   stiffness,
-  E_ur,
-  lambda = 0.1,
+  E_ur_ref,
+  m,
+  lambda,
 }: YieldGraphsProps) {
   // Common Geotechnical Parameters
   const p_current = (sigma1 + 2 * sigma3) / 3
@@ -77,6 +79,8 @@ export function YieldGraphs({
     let yf = null
     if (modelType === 'hardening-soil') {
       qa = q_limit / R_f
+      const p_ref = 100
+      const E_ur = E_ur_ref * ((cohesion * Math.cos(phiRad) - sigma3 * Math.sin(phiRad)) / (cohesion * Math.cos(phiRad) + p_ref * Math.sin(phiRad))) ** m
       yf = (E_ur * E_p * q_limit) / (qa + E_ur * E_p)
     }
 
@@ -109,6 +113,8 @@ export function YieldGraphs({
       const q_ellipse = q_cap_peak * Math.sqrt(1 - Math.pow(p_val / p_p, 2))
       const q_env = M * p_val + q0
       const qa_env = q_env / R_f
+      const p_ref = 100
+      const E_ur = E_ur_ref * ((cohesion * Math.cos(phiRad) - sigma3 * Math.sin(phiRad)) / (cohesion * Math.cos(phiRad) + p_ref * Math.sin(phiRad))) ** m
       const yf_limit = (E_ur * E_p * q_env) / (qa_env + E_ur * E_p)
       yieldSurfaceData.push({
         p: p_val,

@@ -21,6 +21,7 @@ function App() {
   const [E_mc, setE_mc] = useState<number>(24000)
   const [E_50, setE_50] = useState<number>(20000)
   const [E_ur, setE_ur] = useState<number>(60000)
+  const [m, setM] = useState<number>(0.9)
   const [lambda, setLambda] = useState<number>(0.06) // Soft Soil
   const [E_p, setE_p] = useState<number>(0.01)
   const [p_p, setP_p] = useState<number>(600)
@@ -153,10 +154,17 @@ function App() {
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center">
-                      <Label className="text-[11px] font-medium text-neutral-600">Unloading Modulus, <InlineMath math="E_{ur}" /> <InlineMath math="(kN/m^2)" /></Label>
+                      <Label className="text-[11px] font-medium text-neutral-600">Unloading Modulus, <InlineMath math="E_{ur}^{ref}" /> <InlineMath math="(kN/m^2)," /> <InlineMath math="p_{ref}=100kpa" /> <InlineMath math="\sigma_3'=\sigma_3" /></Label>
                       <Input type="number" value={E_ur} onChange={(e) => setE_ur(Number(e.target.value))} className="w-20 h-6 text-[11px] px-1 rounded-sm border-neutral-200" />
                     </div>
                     <Slider value={[E_ur]} min={1000} max={200000} step={1000} onValueChange={(vals: any) => setE_ur(Array.isArray(vals) ? vals[0] : (vals ?? 0))} />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                      <Label className="text-[11px] font-medium text-neutral-600">Power Law, <InlineMath math="m" /></Label>
+                      <Input type="number" value={m} onChange={(e) => setM(Number(e.target.value))} className="w-20 h-6 text-[11px] px-1 rounded-sm border-neutral-200" />
+                    </div>
+                    <Slider value={[m]} min={0.5} max={1} step={0.01} onValueChange={(vals: any) => setM(Array.isArray(vals) ? vals[0] : (vals ?? 0))} />
                   </div>
                 </div>
               )}
@@ -178,11 +186,11 @@ function App() {
               <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                 <h4 className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Hardening Specifics</h4>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   {/* Preconsolidation p_p */}
                   <div className="flex flex-col gap-2">
                     <div className="flex justify-between items-center">
-                      <Label className="text-[11px] font-medium text-neutral-600">Precon. <InlineMath math="p_p" /><InlineMath math="(kN/m^2)" /></Label>
+                      <Label className="text-[11px] font-medium text-neutral-600">Precon. Pressure <InlineMath math="p_p" /><InlineMath math="(kN/m^2)" /></Label>
                       <Input type="number" value={p_p} onChange={(e) => setP_p(Number(e.target.value))} className="w-16 h-6 text-[11px] px-1 rounded-sm border-neutral-200" />
                     </div>
                     <Slider value={[p_p]} min={0} max={1000} step={1} onValueChange={(vals: any) => setP_p(Array.isArray(vals) ? vals[0] : (vals ?? 0))} />
@@ -192,7 +200,7 @@ function App() {
                     // Plastic Strain E_p
                     <div className="flex flex-col gap-2">
                       <div className="flex justify-between items-center">
-                        <Label className="text-[11px] font-medium text-neutral-600">Strain, <InlineMath math="\varepsilon_p" /></Label>
+                        <Label className="text-[11px] font-medium text-neutral-600">Plastic Strain, <InlineMath math="\epsilon_p" /></Label>
                         <Input type="number" value={E_p} onChange={(e) => setE_p(Number(e.target.value))} className="w-16 h-6 text-[11px] px-1 rounded-sm border-neutral-200" />
                       </div>
                       <Slider value={[E_p]} min={0.0001} max={0.01} step={0.0001} onValueChange={(vals: any) => setE_p(Array.isArray(vals) ? vals[0] : (vals ?? 0.0001))} />
@@ -217,7 +225,8 @@ function App() {
             p_p={p_p}
             E_p={E_p}
             stiffness={modelType === 'mohr-coulomb' ? E_mc : E_50}
-            E_ur={E_ur}
+            E_ur_ref={E_ur}
+            m={m}
             lambda={lambda}
           />
         </div>
